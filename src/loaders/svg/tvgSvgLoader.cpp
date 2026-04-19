@@ -2981,6 +2981,100 @@ static void _styleCopy(SvgStyleProperty* to, const SvgStyleProperty* from)
 }
 
 
+static void _copyAttrCircle(SvgNode* to, const SvgNode* from)
+{
+    to->node.circle = from->node.circle;
+}
+
+
+static void _copyAttrEllipse(SvgNode* to, const SvgNode* from)
+{
+    to->node.ellipse = from->node.ellipse;
+}
+
+
+static void _copyAttrRect(SvgNode* to, const SvgNode* from)
+{
+    to->node.rect = from->node.rect;
+}
+
+
+static void _copyAttrLine(SvgNode* to, const SvgNode* from)
+{
+    to->node.line = from->node.line;
+}
+
+
+static void _copyAttrPath(SvgNode* to, const SvgNode* from)
+{
+    svgUtilReplace(&to->node.path.path, from->node.path.path);
+}
+
+
+static void _copyAttrPolygon(SvgNode* to, const SvgNode* from)
+{
+    if ((to->node.polygon.pts.count = from->node.polygon.pts.count)) {
+        to->node.polygon.pts = from->node.polygon.pts;
+    }
+}
+
+
+static void _copyAttrPolyline(SvgNode* to, const SvgNode* from)
+{
+    if ((to->node.polyline.pts.count = from->node.polyline.pts.count)) {
+        to->node.polyline.pts = from->node.polyline.pts;
+    }
+}
+
+
+static void _copyAttrImage(SvgNode* to, const SvgNode* from)
+{
+    to->node.image.x = from->node.image.x;
+    to->node.image.y = from->node.image.y;
+    to->node.image.w = from->node.image.w;
+    to->node.image.h = from->node.image.h;
+    svgUtilReplace(&to->node.image.href, from->node.image.href);
+}
+
+
+static void _copyAttrUse(SvgNode* to, const SvgNode* from)
+{
+    to->node.use = from->node.use;
+}
+
+
+static void _copyAttrText(SvgNode* to, const SvgNode* from)
+{
+    to->node.text.x = from->node.text.x;
+    to->node.text.y = from->node.text.y;
+    to->node.text.fontSize = from->node.text.fontSize;
+    svgUtilReplace(&to->node.text.text, from->node.text.text);
+    svgUtilReplace(&to->node.text.fontFamily, from->node.text.fontFamily);
+}
+
+
+typedef void (*copyAttrMethod)(SvgNode* to, const SvgNode* from);
+
+
+static constexpr struct
+{
+    SvgNodeType type;
+    copyAttrMethod handler;
+} copyAttrTable[] = {
+    {SvgNodeType::Circle,   _copyAttrCircle},
+    {SvgNodeType::Ellipse,  _copyAttrEllipse},
+    {SvgNodeType::Rect,     _copyAttrRect},
+    {SvgNodeType::Line,     _copyAttrLine},
+    {SvgNodeType::Path,     _copyAttrPath},
+    {SvgNodeType::Polygon,  _copyAttrPolygon},
+    {SvgNodeType::Polyline, _copyAttrPolyline},
+    {SvgNodeType::Image,    _copyAttrImage},
+    {SvgNodeType::Use,      _copyAttrUse},
+    {SvgNodeType::Text,     _copyAttrText},
+    {SvgNodeType::Tspan,    _copyAttrText}
+};
+
+
 static void _copyAttr(SvgNode* to, const SvgNode* from)
 {
     //Copy matrix attribute
@@ -2996,62 +3090,10 @@ static void _copyAttr(SvgNode* to, const SvgNode* from)
     svgUtilReplace(&to->style->filter.url, from->style->filter.url);
 
     //Copy node attribute
-    switch (from->type) {
-        case SvgNodeType::Circle: {
-            to->node.circle = from->node.circle;
-            break;
-        }
-        case SvgNodeType::Ellipse: {
-            to->node.ellipse = from->node.ellipse;
-            break;
-        }
-        case SvgNodeType::Rect: {
-            to->node.rect = from->node.rect;
-            break;
-        }
-        case SvgNodeType::Line: {
-            to->node.line = from->node.line;
-            break;
-        }
-        case SvgNodeType::Path: {
-            svgUtilReplace(&to->node.path.path, from->node.path.path);
-            break;
-        }
-        case SvgNodeType::Polygon: {
-            if ((to->node.polygon.pts.count = from->node.polygon.pts.count)) {
-                to->node.polygon.pts = from->node.polygon.pts;
-            }
-            break;
-        }
-        case SvgNodeType::Polyline: {
-            if ((to->node.polyline.pts.count = from->node.polyline.pts.count)) {
-                to->node.polyline.pts = from->node.polyline.pts;
-            }
-            break;
-        }
-        case SvgNodeType::Image: {
-            to->node.image.x = from->node.image.x;
-            to->node.image.y = from->node.image.y;
-            to->node.image.w = from->node.image.w;
-            to->node.image.h = from->node.image.h;
-            svgUtilReplace(&to->node.image.href, from->node.image.href);
-            break;
-        }
-        case SvgNodeType::Use: {
-            to->node.use = from->node.use;
-            break;
-        }
-        case SvgNodeType::Tspan:
-        case SvgNodeType::Text: {
-            to->node.text.x = from->node.text.x;
-            to->node.text.y = from->node.text.y;
-            to->node.text.fontSize = from->node.text.fontSize;
-            svgUtilReplace(&to->node.text.text, from->node.text.text);
-            svgUtilReplace(&to->node.text.fontFamily, from->node.text.fontFamily);
-            break;
-        }
-        default: {
-            break;
+    for (auto& entry : copyAttrTable) {
+        if (entry.type == from->type) {
+            entry.handler(to, from);
+            return;
         }
     }
 }
