@@ -239,6 +239,12 @@ Result Shape::trimpath(float begin, float end, bool simultaneous) noexcept
 }
 
 
+bool Shape::trimpath(float* begin, float* end) const noexcept
+{
+    return to<ShapeImpl>(const_cast<Shape*>(this))->trimpath(begin, end);
+}
+
+
 Result Shape::fillRule(FillRule r) noexcept
 {
     to<ShapeImpl>(this)->rs.rule = r;

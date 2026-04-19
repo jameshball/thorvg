@@ -1391,6 +1391,17 @@ struct TVG_API Shape : Paint
     Result trimpath(float begin, float end, bool simultaneous = true) noexcept;
 
     /**
+     * @brief Retrieves the current trim of the shape.
+     *
+     * @param[out] begin Receives the trim start in [0,1]. May be @c nullptr.
+     * @param[out] end Receives the trim end in [0,1]. May be @c nullptr.
+     * @return @c true if simultaneous trim is enabled, @c false otherwise.
+     *         When the shape has no stroke, returns @c false and outputs the
+     *         identity range [0,1].
+     */
+    bool trimpath(float* begin, float* end) const noexcept;
+
+    /**
      * @brief Sets the solid color for all of the figures from the path.
      *
      * The parts of the shape defined as inner are colored.
